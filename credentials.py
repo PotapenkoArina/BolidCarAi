@@ -1,0 +1,4 @@
+WIFI_SSID = "World IT"
+WIFI_PASS = "helloworld"
+SERVER_IP = "192.168.0.119"
+SERVER_PORT = 5005
