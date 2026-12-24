@@ -7,11 +7,18 @@ class DistanceSensor:
         self._sda_pin = Pin(sda_pin_id)
         
         self._i2c = I2C(
+            0,
             scl=self._scl_pin,
             sda=self._sda_pin,
             freq=100_000
         )
         
+        if 0x29 not in self._i2c.scan():
+            raise RuntimeError(
+                "VL53L0X не найден на I2C0 (адрес 0x29). "
+                "Проверьте питание, GND, SDA=GP4 и SCL=GP5."
+            )
+
         self._sensor = setup_tofl_device(
             i2c=self._i2c,
             timing_budget=400_000,
