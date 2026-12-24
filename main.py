@@ -14,7 +14,7 @@ import config
 
 
 led = Led()
-# wifi = Wifi()
+wifi = Wifi()
 udp = UDPClient(credentials.SERVER_IP, credentials.SERVER_PORT, 5005)
 # motor = TB6612FNG(
 #     config.MOTOR_IN1_PIN,
@@ -33,9 +33,9 @@ dispatcher_service = DispatcherService(state_service)
 # telemetry_service = TelemetryService(udp, distance_sensor, speedometer_service)
 
 def setup():
-    # wifi.setup(credentials.WIFI_SSID, credentials.WIFI_PASS)
+    wifi.setup(credentials.WIFI_SSID, credentials.WIFI_PASS)
 
-    udp.send("")
+    udp.send('{"hello": 1}')
     return True
 
 # def loop():
@@ -43,7 +43,6 @@ def setup():
 
 while setup():
     try:
-        print(123)
         raw_data = udp.receive()
         print(raw_data)
 

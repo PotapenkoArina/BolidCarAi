@@ -17,6 +17,7 @@ class UDPClient:
     def send(self, payload: str):
         try:
             self._socket.sendto(payload.encode(), self._server_address)
+            print(payload.encode(), self._server_address)
             return True
         except OSError as error:
             print(error)
