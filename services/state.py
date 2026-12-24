@@ -5,7 +5,7 @@ class StateService:
     STATE_STOP = "stop"
     STATE_RUN = "run"
     
-    def __init__(self, led: Led, motor: TB6612FNG):
+    def __init__(self, led: Led, motor = None):
         self._led = led
         self._motor = motor
         self.on_stop()
@@ -13,9 +13,9 @@ class StateService:
     def on_run(self):
         self._state = self.STATE_RUN
         self._led.on()
-        self._motor.set_speed(255)
+        # self._motor.set_speed(255)
 
     def on_stop(self):
         self._state = self.STATE_STOP
         self._led.off()
-        self._motor.set_speed(0)
+        # self._motor.set_speed(0)
