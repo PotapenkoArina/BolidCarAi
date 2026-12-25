@@ -10,6 +10,3 @@ class Led:
 
     def off(self):
         self._pin.value(0)
-
-    
-        

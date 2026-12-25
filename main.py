@@ -1,63 +1,53 @@
+import time
+
 import credentials
+from drivers.led import Led
 from drivers.udp_client import UDPClient
 from drivers.wifi import Wifi
-from logic.payload import deserialize_payload
+from logic.payload import deserialize_payload, serialize_payload
 from services.dispatcher import DispatcherService
 from services.state import StateService
-from drivers.led import Led
-from drivers.tb6612fng import TB6612FNG
-from drivers.distance_sensor import DistanceSensor
-from services.telemetry import TelemetryService
-from services.speedometer import SpeedometerService
-from drivers.tcrt5000 import TCRT5000
-import config
+
+LOCAL_PORT = 5005
+HELLO_INTERVAL_MS = 500
 
 
 led = Led()
 wifi = Wifi()
-udp = UDPClient(credentials.SERVER_IP, credentials.SERVER_PORT, 5005)
-
-# motor = TB6612FNG(
-#     config.MOTOR_IN1_PIN,
-#     config.MOTOR_IN2_PIN,
-#     config.MOTOR_PWM_PIN
-# )
-# distance_sensor = DistanceSensor(
-#     config.SENSOR_SCL_PIN,
-#     config.SENSOR_SDA_PIN
-# )
-# speed_sensor = TCRT5000(config.SPEED_SENSOR_PIN)
-
-# speedometer_service = SpeedometerService(speed_sensor)
 state_service = StateService(led)
 dispatcher_service = DispatcherService(state_service)
-# telemetry_service = TelemetryService(udp, distance_sensor, speedometer_service)
 
-print(credentials.SERVER_IP)
 
-def setup():
+def main():
+    # Wi-Fi та сокет налаштовуються ОДИН раз
     wifi.setup(credentials.WIFI_SSID, credentials.WIFI_PASS)
+    udp = UDPClient(credentials.SERVER_IP, credentials.SERVER_PORT, LOCAL_PORT)
+    hello = serialize_payload({"hello": 1})
 
-    udp.send("")
+    print("Плата готова, сервер:", credentials.SERVER_IP, credentials.SERVER_PORT)
 
-    return True
+    udp.send(hello)
+    last_hello = time.ticks_ms()
 
-# def loop():
-#     telemetry_service.loop()
+    while True:
+        try:
+            # "hello" повторюється, щоб застосунок знайшов плату,
+            # навіть якщо його запустили пізніше
+            if time.ticks_diff(time.ticks_ms(), last_hello) >= HELLO_INTERVAL_MS:
+                udp.send(hello)
+                last_hello = time.ticks_ms()
+
+            raw_data = udp.receive()
+            if raw_data is not None:
+                dispatcher_service.handle(deserialize_payload(raw_data))
+
+            time.sleep_ms(10)
+        except KeyboardInterrupt:
+            led.off()
+            print("stop")
+            break
+        except Exception as error:
+            print(f"Exception: {error}")
 
 
-while setup():
-    try:
-        raw_data = udp.receive()
-
-        if raw_data is not None:
-            print(raw_data)
-            dispatcher_service.handle(deserialize_payload(raw_data))
-
-        # loop()
-    except KeyboardInterrupt:
-        print("stop")
-        break
-    except Exception as error:
-        print(f"Exception: {error}")
-    
+main()

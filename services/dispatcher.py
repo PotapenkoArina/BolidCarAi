@@ -6,10 +6,8 @@ class DispatcherService:
 
     def handle(self, payload: dict):
         command = payload.get("cmd")
-        
+
         if command == "state:run":
             self._state_service.on_run()
         elif command == "state:stop":
             self._state_service.on_stop()
-
-        

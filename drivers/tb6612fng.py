@@ -12,7 +12,7 @@ class TB6612FNG:
         self._pin_pwma = Pin(pwma_id, Pin.OUT)
         self._pwm = PWM(self._pin_pwma)
         self._pwm.freq(1000)
-        
+
     def set_speed(self, speed: int):
         if speed > 0:
             self._pin_ain1.value(1)
@@ -23,7 +23,7 @@ class TB6612FNG:
         else:
             self._pin_ain1.value(0)
             self._pin_ain2.value(0)
-            
+
         speed = min(abs(speed), 255)
         coef_speed = speed / 255
         self._pwm.duty_u16(int(coef_speed * 65535))

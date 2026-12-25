@@ -13,7 +13,7 @@ class TelemetryService:
         self._udp = udp_client
         self._distance_sensor = distance_sensor
         self._speedometer_service = speedometer_service
-        
+
     def loop(self):
         data = {
             "RPM": self._speedometer_service.find_speed(),
@@ -25,4 +25,3 @@ class TelemetryService:
         }
         print("[TELEMETRY]", data)
         self._udp.send(serialize_payload(data))
-        

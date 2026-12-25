@@ -4,12 +4,12 @@ from drivers.tb6612fng import TB6612FNG
 class StateService:
     STATE_STOP = "stop"
     STATE_RUN = "run"
-    
+
     def __init__(self, led: Led, motor = None):
         self._led = led
         self._motor = motor
         self.on_stop()
-        
+
     def on_run(self):
         self._state = self.STATE_RUN
         self._led.on()
